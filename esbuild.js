@@ -3,31 +3,48 @@ const esbuild = require('esbuild');
 const isWatchMode = process.argv.includes('--watch');
 const isProduction = process.argv.includes('--production');
 
-/** @type {import('esbuild').BuildOptions} */
-const extensionBuildOptions = {
-  entryPoints: ['src/extension.ts'],
-  outfile: 'dist/extension.js',
+const sharedOptions = {
   bundle: true,
-  platform: 'node',
-  format: 'cjs',
-  target: 'node20',
-  // The `vscode` module is provided by the editor at runtime, never bundled.
-  external: ['vscode'],
+  target: 'es2022',
   sourcemap: !isProduction,
   minify: isProduction,
   logLevel: 'info',
 };
 
+/** Runs inside the VS Code extension host (Node.js). */
+const extensionBuildOptions = {
+  ...sharedOptions,
+  entryPoints: ['src/extension.ts'],
+  outfile: 'dist/extension.js',
+  platform: 'node',
+  format: 'cjs',
+  // The `vscode` module is provided by the editor at runtime, never bundled.
+  external: ['vscode'],
+};
+
+/** Runs inside the webview (a browser sandbox). Also emits dist/webview.css from the CSS import. */
+const webviewBuildOptions = {
+  ...sharedOptions,
+  entryPoints: ['src/webview/main.ts'],
+  outdir: 'dist',
+  entryNames: 'webview',
+  platform: 'browser',
+  format: 'iife',
+};
+
 async function main() {
-  const buildContext = await esbuild.context(extensionBuildOptions);
+  const buildContexts = await Promise.all([
+    esbuild.context(extensionBuildOptions),
+    esbuild.context(webviewBuildOptions),
+  ]);
 
   if (isWatchMode) {
-    await buildContext.watch();
+    await Promise.all(buildContexts.map((buildContext) => buildContext.watch()));
     return;
   }
 
-  await buildContext.rebuild();
-  await buildContext.dispose();
+  await Promise.all(buildContexts.map((buildContext) => buildContext.rebuild()));
+  await Promise.all(buildContexts.map((buildContext) => buildContext.dispose()));
 }
 
 main().catch((error) => {
