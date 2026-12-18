@@ -1,12 +1,17 @@
+import type { DiffViewMode } from '../types/diff';
 import type { RepositoryInfo } from '../types/messages';
 import type { BranchComparison, BranchRef, ChangedFile, HeadState } from '../types/review';
-import { BASE_PLACEHOLDER_LABEL, SHORT_SHA_LENGTH, STATUS_BADGES } from './constants';
+import { renderDiffSection } from './components/diffSection';
+import { BASE_PLACEHOLDER_LABEL, SHORT_SHA_LENGTH, STATUS_BADGES, VIEW_MODE_OPTIONS } from './constants';
 import { compact, h } from './dom';
 import type { ViewState } from './state';
+import { describeFilePath, fileAnchorId } from './utils/files';
 
 export interface RenderActions {
   onSelectBase(baseFullRef: string): void;
   onRefresh(): void;
+  onToggleFile(path: string): void;
+  onChangeViewMode(viewMode: DiffViewMode): void;
 }
 
 /** Rebuilds the whole page from state. Simple and predictable at this size. */
@@ -18,8 +23,9 @@ export function render(root: HTMLElement, state: ViewState, actions: RenderActio
       repository && renderHeader(repository, state, actions),
       errorMessage ? h('div', { className: 'banner banner-error' }, errorMessage) : null,
       comparison && renderWarnings(comparison),
-      comparison && renderSummary(comparison),
-      comparison && renderFileList(comparison.files),
+      comparison && renderSummary(comparison, state.viewMode, actions),
+      comparison && renderFileIndex(comparison.files),
+      comparison && renderDiffSection({ files: comparison.files, ...state, onToggleFile: actions.onToggleFile }),
       !comparison && !errorMessage && repository && !isLoading && h('p', { className: 'muted' }, 'Select a base branch to start the review.'),
       isLoading && h('p', { className: 'muted' }, 'Loading…'),
     ]),
@@ -84,7 +90,17 @@ function renderWarnings(comparison: BranchComparison): HTMLElement {
   );
 }
 
-function renderSummary(comparison: BranchComparison): HTMLElement {
+function renderViewModeToggle(current: DiffViewMode, onChange: (viewMode: DiffViewMode) => void): HTMLElement {
+  return h(
+    'div',
+    { className: 'toggle-group' },
+    ...VIEW_MODE_OPTIONS.map(({ mode, label }) =>
+      h('button', { className: mode === current ? 'toggle toggle-active' : 'toggle', type: 'button', onclick: () => onChange(mode) }, label),
+    ),
+  );
+}
+
+function renderSummary(comparison: BranchComparison, viewMode: DiffViewMode, actions: RenderActions): HTMLElement {
   const { aheadBehind, files, totals } = comparison;
 
   return h(
@@ -94,19 +110,24 @@ function renderSummary(comparison: BranchComparison): HTMLElement {
     h('span', {}, `${files.length} file(s) changed`),
     h('span', { className: 'additions' }, `+${totals.additions}`),
     h('span', { className: 'deletions' }, `−${totals.deletions}`),
+    renderViewModeToggle(viewMode, actions.onChangeViewMode),
   );
 }
 
-function renderFileList(files: ChangedFile[]): HTMLElement {
+/** Compact list of changed files. Clicking a row scrolls to that file's diff. */
+function renderFileIndex(files: ChangedFile[]): HTMLElement {
   return h(
     'ul',
     { className: 'file-list' },
-    ...files.map((file) =>
+    ...files.map((file, index) =>
       h(
         'li',
-        { className: 'file-row' },
+        {
+          className: 'file-row',
+          onclick: () => document.getElementById(fileAnchorId(index))?.scrollIntoView({ block: 'start' }),
+        },
         h('span', { className: `badge badge-${file.status}` }, STATUS_BADGES[file.status]),
-        h('span', { className: 'file-path' }, file.oldPath === null ? file.path : `${file.oldPath} → ${file.path}`),
+        h('span', { className: 'file-path' }, describeFilePath(file)),
         h('span', { className: 'muted' }, file.isBinary ? 'binary' : `+${file.additions ?? 0} −${file.deletions ?? 0}`),
       ),
     ),

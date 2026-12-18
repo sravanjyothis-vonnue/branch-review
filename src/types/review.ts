@@ -89,6 +89,8 @@ export interface BranchComparison {
   totals: DiffTotals;
   /** Commits introduced by the current branch, newest first. */
   commits: CommitInfo[];
+  /** Shallow clones may lack history, which can hide the merge-base or skew counts. */
+  isShallowRepository: boolean;
 }
 
 // ---------------------------------------------------------------------------

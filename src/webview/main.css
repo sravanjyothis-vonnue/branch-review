@@ -1,12 +1,26 @@
 :root {
   --space-1: 4px;
   --space-2: 8px;
-  --space-3: 16px;
-  --space-4: 24px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --radius: 6px;
+  --border: var(--vscode-panel-border, rgba(128, 128, 128, 0.35));
+  --sidebar-width: 320px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
 }
 
 body {
-  padding: var(--space-4);
+  margin: 0;
+  padding: 0;
   color: var(--vscode-foreground);
   background: var(--vscode-editor-background);
   font-family: var(--vscode-font-family);
@@ -14,50 +28,143 @@ body {
   line-height: 1.5;
 }
 
+button,
+input {
+  font: inherit;
+}
+
 .muted {
   color: var(--vscode-descriptionForeground);
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
+/* ---- Page layout: top bar, notices, then sidebar + diffs --------------------------------- */
+
+.app {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100vh;
 }
 
-.branch-label {
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar:empty {
+  display: none;
+}
+
+.topbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.notices:empty {
+  display: none;
+}
+
+.notices {
+  padding: var(--space-3) var(--space-4) 0;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(220px, var(--sidebar-width)) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.content-full {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.content-full .sidebar {
+  display: none;
+}
+
+.main {
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-4);
+  overflow: auto;
+}
+
+/* ---- Top bar pieces ----------------------------------------------------------------------- */
+
+.branch-pill {
+  padding: 2px var(--space-3);
+  color: var(--vscode-badge-foreground);
+  background: var(--vscode-badge-background);
+  border-radius: 999px;
   font-weight: 600;
 }
 
-.base-select {
-  min-width: 220px;
-  padding: var(--space-1) var(--space-2);
-  color: var(--vscode-dropdown-foreground);
-  background: var(--vscode-dropdown-background);
-  border: 1px solid var(--vscode-dropdown-border);
+.icon-button {
+  width: 28px;
+  height: 28px;
+  color: var(--vscode-foreground);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
 }
 
-.button {
-  padding: var(--space-1) var(--space-3);
-  color: var(--vscode-button-foreground);
-  background: var(--vscode-button-background);
+.icon-button:hover:not(:disabled) {
+  background: var(--vscode-toolbar-hoverBackground, var(--vscode-list-hoverBackground));
+}
+
+.icon-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.stats {
+  display: flex;
+  gap: var(--space-3);
+  color: var(--vscode-descriptionForeground);
+}
+
+.additions {
+  color: var(--vscode-gitDecoration-addedResourceForeground);
+}
+
+.deletions {
+  color: var(--vscode-gitDecoration-deletedResourceForeground);
+}
+
+.toggle-group {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.toggle {
+  padding: 3px var(--space-3);
+  color: var(--vscode-foreground);
+  background: transparent;
   border: none;
   cursor: pointer;
 }
 
-.button:hover:not(:disabled) {
-  background: var(--vscode-button-hoverBackground);
+.toggle-active {
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
 }
 
-.button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
+/* ---- Notices, empty states, badges -------------------------------------------------------- */
 
 .banner {
   margin-bottom: var(--space-2);
   padding: var(--space-2) var(--space-3);
   border-left: 3px solid;
+  border-radius: 0 var(--radius) var(--radius) 0;
 }
 
 .banner-error {
@@ -70,41 +177,27 @@ body {
   background: var(--vscode-inputValidation-warningBackground);
 }
 
-.summary {
-  display: flex;
-  gap: var(--space-3);
-  margin: var(--space-3) 0;
+.empty-state {
+  margin: var(--space-5) auto;
+  max-width: 420px;
+  text-align: center;
 }
 
-.additions {
-  color: var(--vscode-gitDecoration-addedResourceForeground);
-}
-
-.deletions {
-  color: var(--vscode-gitDecoration-deletedResourceForeground);
-}
-
-.file-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.file-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-1) 0;
-}
-
-.file-path {
-  flex: 1;
-  overflow-wrap: anywhere;
+.empty-state h2 {
+  margin-bottom: var(--space-2);
+  font-weight: 600;
 }
 
 .badge {
-  width: 1.5em;
-  text-align: center;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -113,3 +206,22 @@ body {
 .badge-deleted { color: var(--vscode-gitDecoration-deletedResourceForeground); }
 .badge-renamed,
 .badge-copied { color: var(--vscode-gitDecoration-renamedResourceForeground); }
+
+/* ---- Narrow windows: stack the sidebar above the diffs ------------------------------------ */
+
+@media (max-width: 760px) {
+  .content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .sidebar {
+    max-height: 40vh;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .picker-popover {
+    width: min(340px, 90vw);
+  }
+}

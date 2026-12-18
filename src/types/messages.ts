@@ -1,3 +1,4 @@
+import type { FileDiff } from './diff';
 import type { BranchComparison, BranchRef, HeadState } from './review';
 
 /**
@@ -22,5 +23,8 @@ export type WebviewToExtensionMessage =
 export type ExtensionToWebviewMessage =
   | { type: 'loading' }
   | { type: 'repositoryLoaded'; repository: RepositoryInfo }
+  /** The file list and totals. Line-by-line diffs follow separately in `diffsLoaded`. */
   | { type: 'comparisonLoaded'; comparison: BranchComparison }
+  | { type: 'diffsLoaded'; diffs: FileDiff[] }
+  | { type: 'diffsFailed'; message: string }
   | { type: 'error'; message: string; code: string | null };

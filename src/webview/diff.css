@@ -1,0 +1,100 @@
+.diff-section {
+  max-width: 1400px;
+}
+
+.file-block {
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.file-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  color: var(--vscode-foreground);
+  background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.file-header .file-path {
+  flex: 1;
+  font-family: var(--vscode-editor-font-family);
+}
+
+.file-message {
+  margin: 0;
+  padding: var(--space-3);
+}
+
+.diff-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-family: var(--vscode-editor-font-family);
+  font-size: var(--vscode-editor-font-size);
+  tab-size: 4;
+}
+
+.col-number {
+  width: 56px;
+}
+
+.line-number {
+  padding: 0 var(--space-2);
+  vertical-align: top;
+  text-align: right;
+  color: var(--vscode-editorLineNumber-foreground);
+  user-select: none;
+}
+
+.code-cell {
+  padding: 0 var(--space-2);
+  vertical-align: top;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.marker {
+  display: inline-block;
+  width: 1.5ch;
+  color: var(--vscode-descriptionForeground);
+  user-select: none;
+}
+
+.diff-side-by-side td:nth-child(3) {
+  border-left: 1px solid var(--border);
+}
+
+.hunk-header td {
+  padding: var(--space-1) var(--space-2);
+  color: var(--vscode-descriptionForeground);
+  background: var(--vscode-sideBarSectionHeader-background, var(--vscode-editorGroupHeader-tabsBackground));
+}
+
+.diff-added {
+  background: var(--vscode-diffEditor-insertedLineBackground, rgba(46, 160, 67, 0.2));
+}
+
+.diff-deleted {
+  background: var(--vscode-diffEditor-removedLineBackground, rgba(248, 81, 73, 0.2));
+}
+
+.diff-empty {
+  background: var(--vscode-diffEditor-diagonalFill, transparent);
+}
+
+.diff-noNewlineAtEof {
+  color: var(--vscode-descriptionForeground);
+  font-style: italic;
+}

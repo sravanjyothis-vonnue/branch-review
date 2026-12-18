@@ -1,0 +1,86 @@
+/* ---- Base branch picker ------------------------------------------------------------------- */
+
+.picker {
+  position: relative;
+}
+
+.picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 200px;
+  padding: 3px var(--space-3);
+  justify-content: space-between;
+  color: var(--vscode-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, var(--border));
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.picker-popover {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  max-height: 360px;
+  background: var(--vscode-quickInput-background, var(--vscode-editorWidget-background));
+  border: 1px solid var(--vscode-widget-border, var(--border));
+  border-radius: var(--radius);
+  box-shadow: 0 6px 20px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.3));
+}
+
+.picker-search {
+  margin: var(--space-2);
+  padding: 5px var(--space-3);
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, var(--border));
+  border-radius: var(--radius);
+}
+
+.picker-search:focus,
+.search-input:focus {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+.picker-list {
+  overflow: auto;
+  padding: 0 var(--space-2) var(--space-2);
+}
+
+.picker-group {
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.picker-option {
+  display: block;
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.picker-option:hover,
+.picker-option.is-highlighted {
+  background: var(--vscode-list-hoverBackground);
+}
+
+.picker-option.is-selected {
+  font-weight: 600;
+}
+
+.picker-empty {
+  margin: var(--space-3);
+}

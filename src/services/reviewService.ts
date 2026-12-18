@@ -4,13 +4,27 @@ import {
   ComparisonError,
   GitCommandError,
   compareBranches,
+  getBranchFileDiffs,
   getHeadState,
   listBranches,
 } from '../git';
 import type { ExtensionToWebviewMessage, WebviewToExtensionMessage } from '../types/messages';
-import type { BranchRef } from '../types/review';
+import type { BranchComparison, BranchRef } from '../types/review';
 
 export type PostMessage = (message: ExtensionToWebviewMessage) => void;
+
+interface DescribedError {
+  message: string;
+  code: string | null;
+}
+
+function describeError(error: unknown): DescribedError {
+  if (error instanceof ComparisonError || error instanceof GitCommandError) {
+    return { message: error.message, code: error.code };
+  }
+
+  return { message: error instanceof Error ? error.message : String(error), code: null };
+}
 
 /**
  * Turns webview requests into Git work and replies through `post`.
@@ -37,7 +51,7 @@ export class ReviewService {
           break;
       }
     } catch (error) {
-      this.postError(error);
+      this.post({ type: 'error', ...describeError(error) });
     }
   }
 
@@ -95,22 +109,36 @@ export class ReviewService {
       const comparison = await compareBranches(this.repoRoot, base);
 
       // A newer request started while this one ran, so this result is stale.
-      if (requestId === this.latestComparisonRequestId) {
-        this.post({ type: 'comparisonLoaded', comparison });
+      if (requestId !== this.latestComparisonRequestId) {
+        return;
       }
+
+      this.post({ type: 'comparisonLoaded', comparison });
+      await this.loadDiffs(comparison, requestId);
     } catch (error) {
       if (requestId === this.latestComparisonRequestId) {
-        this.postError(error);
+        this.post({ type: 'error', ...describeError(error) });
       }
     }
   }
 
-  private postError(error: unknown): void {
-    if (error instanceof ComparisonError || error instanceof GitCommandError) {
-      this.post({ type: 'error', message: error.message, code: error.code });
-      return;
-    }
+  /** Sent after the file list so the page shows up immediately and the line changes fill in. */
+  private async loadDiffs(comparison: BranchComparison, requestId: number): Promise<void> {
+    const headSha = comparison.head.kind === 'unborn' ? null : comparison.head.commitSha;
 
-    this.post({ type: 'error', message: error instanceof Error ? error.message : String(error), code: null });
+    try {
+      const diffs =
+        comparison.mergeBaseSha === null || headSha === null || comparison.files.length === 0
+          ? []
+          : await getBranchFileDiffs(this.repoRoot, comparison.mergeBaseSha, headSha, comparison.files);
+
+      if (requestId === this.latestComparisonRequestId) {
+        this.post({ type: 'diffsLoaded', diffs });
+      }
+    } catch (error) {
+      if (requestId === this.latestComparisonRequestId) {
+        this.post({ type: 'diffsFailed', message: describeError(error).message });
+      }
+    }
   }
 }

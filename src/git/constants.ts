@@ -42,3 +42,12 @@ export const COMMIT_LOG_FORMAT = ['%H', '%h', '%an', '%aI', '%s'].join('%x1f');
 /** Output flags shared by every changed-file listing. `-M` turns on rename detection. */
 export const NAME_STATUS_FLAGS = ['--name-status', '-z', '-M', '--no-color'] as const;
 export const NUMSTAT_FLAGS = ['--numstat', '-z', '-M', '--no-color'] as const;
+
+/** Keeps non-ASCII filenames readable in diff headers instead of octal-escaping them. */
+export const UNQUOTED_PATHS_CONFIG = ['-c', 'core.quotepath=false'] as const;
+
+/**
+ * Flags for line-by-line diffs: no colors, no external diff or textconv programs
+ * (so output is identical on every machine), rename detection, and 3 lines of context.
+ */
+export const UNIFIED_DIFF_FLAGS = ['--no-color', '--no-ext-diff', '--no-textconv', '-M', '-U3'] as const;
